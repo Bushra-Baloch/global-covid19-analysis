@@ -1,0 +1,12 @@
+name: global-covid19-analysis
+title: global-covid19-analysis
+username: bushrabaloch
+account: bushrabaloch
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16606411
+bundleId: 11543060
+url: https://bushrabaloch.shinyapps.io/global-covid19-analysis/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
