@@ -1,44 +1,62 @@
-# Load global files
 source("R/global.R")
-source("R/helpers.R")
 
-ui <- fluidPage(
+ui <- dashboardPage(
+  dashboardHeader(title = "COVID Dashboard"),
   
-  titlePanel("COVID-19 Advanced Dashboard"),
+  dashboardSidebar(
+    selectInput(
+      "country",
+      "Select Country",
+      choices = sort(unique(covid_data$location)),
+      selected = "India"
+    )
+  ),
   
-  sidebarLayout(
+  dashboardBody(
     
-    sidebarPanel(
-      selectInput(
-        "country",
-        "Select Country",
-        choices = sort(unique(covid_data$location)),
-        selected = "India"
-      )
+    fluidRow(
+      valueBoxOutput("total_cases"),
+      valueBoxOutput("total_deaths")
     ),
     
-    mainPanel(
-      plotOutput("cases_plot")
+    fluidRow(
+      plotlyOutput("cases_plot")
     )
   )
 )
 
 server <- function(input, output, session) {
   
-  output$cases_plot <- renderPlot({
-    
+  filtered_data <- reactive({
     covid_data %>%
-      filter(location == input$country) %>%
-      ggplot(aes(date, new_cases)) +
-      geom_line(color = "#2C7BE5", size = 1) +
-      theme_minimal() +
-      labs(
-        title = paste("Daily New Cases -", input$country),
-        x = "Date",
-        y = "New Cases"
-      )
+      filter(location == input$country)
+  })
+  
+  output$total_cases <- renderValueBox({
+    valueBox(
+      format(max(filtered_data()$total_cases, na.rm = TRUE), big.mark = ","),
+      "Total Cases",
+      color = "blue"
+    )
+  })
+  
+  output$total_deaths <- renderValueBox({
+    valueBox(
+      format(max(filtered_data()$total_deaths, na.rm = TRUE), big.mark = ","),
+      "Total Deaths",
+      color = "red"
+    )
+  })
+  
+  output$cases_plot <- renderPlotly({
+    p <- ggplot(filtered_data(), aes(date, new_cases)) +
+      geom_line(color = "#2C7BE5", linewidth = 1) +
+      theme_minimal()
     
+    ggplotly(p)
   })
 }
 
 shinyApp(ui, server)
+
+

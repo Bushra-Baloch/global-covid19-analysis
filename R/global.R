@@ -1,44 +1,13 @@
-# Load global files
-source("R/global.R")
-source("R/helpers.R")
+library(shiny)
+library(shinydashboard)
+library(tidyverse)
+library(plotly)
+library(lubridate)
+library(janitor)
 
-ui <- fluidPage(
-  
-  titlePanel("COVID-19 Advanced Dashboard"),
-  
-  sidebarLayout(
-    
-    sidebarPanel(
-      selectInput(
-        "country",
-        "Select Country",
-        choices = sort(unique(covid_data$location)),
-        selected = "India"
-      )
-    ),
-    
-    mainPanel(
-      plotOutput("cases_plot")
-    )
-  )
-)
+# Load dataset once
+covid_data <- read_csv("data/owid-covid-data.csv") %>%
+  clean_names() %>%
+  filter(!is.na(continent)) %>%
+  mutate(date = ymd(date))
 
-server <- function(input, output, session) {
-  
-  output$cases_plot <- renderPlot({
-    
-    covid_data %>%
-      filter(location == input$country) %>%
-      ggplot(aes(date, new_cases)) +
-      geom_line(color = "#2C7BE5", size = 1) +
-      theme_minimal() +
-      labs(
-        title = paste("Daily New Cases -", input$country),
-        x = "Date",
-        y = "New Cases"
-      )
-    
-  })
-}
-
-shinyApp(ui, server)
